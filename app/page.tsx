@@ -12,7 +12,7 @@ export default function IndexPage() {
 
   // 🔥 โหลดข้อมูลจาก API ตอนเปิดหน้า
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/todos")
+    fetch("https://jsonplaceholder.typicode.com/todos?_limit=5")
       .then(res => res.json())
       .then(data => setTodos(data))
   }, [])
