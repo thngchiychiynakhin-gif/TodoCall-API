@@ -1,20 +1,33 @@
 "use client"
-import { type ChangeEventHandler, useState } from 'react'
+import { useEffect, useState, type ChangeEventHandler } from 'react'
+
+type TodoType = {
+  id: number
+  title: string
+}
 
 const IndexPage = () => {
   const [todo, setTodo] = useState('')
-  const [todos, setTodos] = useState([
-    { id: 1, content: 'Todo#1' },
-    { id: 2, content: 'Todo#2' },
-    { id: 3, content: 'Todo#3' },
-  ])
+  const [todos, setTodos] = useState<TodoType[]>([])
+
+  // 🔥 เรียก API ตอนโหลดหน้า
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/todos?_limit=5')
+      .then(res => res.json())
+      .then(data => setTodos(data))
+  }, [])
 
   const handleTodoFormChanged: ChangeEventHandler<HTMLInputElement> = (event) => {
     setTodo(event.target.value)
   }
 
   const addTodo = () => {
-    setTodos([{ id: todos.length + 1, content: todo}, ...todos])
+    const newTodo = {
+      id: todos.length + 1,
+      title: todo
+    }
+
+    setTodos([newTodo, ...todos])
     setTodo('')
   }
 
@@ -24,7 +37,9 @@ const IndexPage = () => {
       <button onClick={addTodo}>Add Todo</button>
       <ul>
         {
-          todos.map(todo => <li key={todo.id}>{todo.content}</li>)
+          todos.map(todo => (
+            <li key={todo.id}>{todo.title}</li>
+          ))
         }
       </ul>
     </>
