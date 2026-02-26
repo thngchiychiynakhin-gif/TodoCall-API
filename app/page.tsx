@@ -1,8 +1,6 @@
 "use client"
 import { useState, useEffect, type ChangeEventHandler } from "react"
 
-/* ===================== TodoForm ===================== */
-
 interface TodoFormProps {
   addTodo: (todo: string) => void
 }
@@ -33,8 +31,6 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
   )
 }
 
-/* ===================== TodoList ===================== */
-
 interface Todo {
   id: number
   content: string
@@ -53,9 +49,6 @@ const TodoList = ({ todos }: TodosProps) => {
     </ul>
   )
 }
-
-/* ===================== Custom Hook ===================== */
-
 interface DataItem {
   id: number
 }
@@ -74,25 +67,18 @@ const useFetch = <T extends DataItem>(url: string) => {
 
   return data
 }
-
-/* ===================== API Todo Type ===================== */
-
 interface ApiTodo {
   id: number
   title: string
 }
 
 const useApiTodos = () => {
-  const url = "https://jsonplaceholder.typicode.com/todos?_limit=5"
+  const url = "https://jsonplaceholder.typicode.com/todos"
   return useFetch<ApiTodo>(url)
 }
-
-/* ===================== IndexPage ===================== */
-
 const IndexPage = () => {
   const [isCheck, setIsCheck] = useState(false)
 
-  // 🔥 ดึงข้อมูลจาก API
   const apiTodos = useApiTodos()
 
   const [todos, setTodos] = useState<Todo[]>([])
