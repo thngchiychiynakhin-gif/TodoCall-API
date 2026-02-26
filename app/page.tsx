@@ -1,52 +1,134 @@
 "use client"
-import { useEffect, useState, type ChangeEventHandler } from "react"
+import { useState, useEffect, type ChangeEventHandler } from "react"
 
-type TodoType = {
-  id: number
-  title: string
+/* ===================== TodoForm ===================== */
+
+interface TodoFormProps {
+  addTodo: (todo: string) => void
 }
 
-export default function IndexPage() {
+const TodoForm = ({ addTodo }: TodoFormProps) => {
   const [todo, setTodo] = useState("")
-  const [todos, setTodos] = useState<TodoType[]>([])
 
-useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/todos")
-      .then(res => res.json())
-      .then(data => setTodos(data))
-  }, [])
-
-  const handleChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setTodo(e.target.value)
+  const handleAddFormChange: ChangeEventHandler<HTMLInputElement> = (event) => {
+    setTodo(event.target.value)
   }
 
-  const addTodo = () => {
+  const handleAddTodo = () => {
     if (!todo.trim()) return
-
-    const newTodo = {
-      id: todos.length + 1,
-      title: todo
-    }
-
-    setTodos([newTodo, ...todos])
+    addTodo(todo)
     setTodo("")
   }
 
   return (
-    <div>
-      <h1>Todo App (API)</h1>
+    <>
       <input
         type="text"
+        className="border rounded-xl px-2"
+        onChange={handleAddFormChange}
         value={todo}
-        onChange={handleChange}
-        placeholder="Enter todo..."
       />
-      <button onClick={addTodo}>Add Todo</button>
-      <ul>
-        {todos.map(t => (
-          <li key={t.id}>{t.title}</li>
-        ))}
-      </ul>
-    </div>
+      <button onClick={handleAddTodo}>Add</button>
+    </>
   )
 }
+
+/* ===================== TodoList ===================== */
+
+interface Todo {
+  id: number
+  content: string
+}
+
+interface TodosProps {
+  todos: Todo[]
+}
+
+const TodoList = ({ todos }: TodosProps) => {
+  return (
+    <ul>
+      {todos.map(todo => (
+        <li key={todo.id}>{todo.content}</li>
+      ))}
+    </ul>
+  )
+}
+
+/* ===================== Custom Hook ===================== */
+
+interface DataItem {
+  id: number
+}
+
+const useFetch = <T extends DataItem>(url: string) => {
+  const [data, setData] = useState<T[]>([])
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const result = await fetch(url)
+      const json = await result.json()
+      setData(json)
+    }
+    fetchData()
+  }, [url])
+
+  return data
+}
+
+/* ===================== API Todo Type ===================== */
+
+interface ApiTodo {
+  id: number
+  title: string
+}
+
+const useApiTodos = () => {
+  const url = "https://jsonplaceholder.typicode.com/todos?_limit=5"
+  return useFetch<ApiTodo>(url)
+}
+
+/* ===================== IndexPage ===================== */
+
+const IndexPage = () => {
+  const [isCheck, setIsCheck] = useState(false)
+
+  // 🔥 ดึงข้อมูลจาก API
+  const apiTodos = useApiTodos()
+
+  const [todos, setTodos] = useState<Todo[]>([])
+
+  useEffect(() => {
+    if (apiTodos.length > 0) {
+      setTodos(
+        apiTodos.map(todo => ({
+          id: todo.id,
+          content: todo.title
+        }))
+      )
+    }
+  }, [apiTodos])
+
+  const addTodo = (todo: string) => {
+    setTodos([{ id: todos.length + 1, content: todo }, ...todos])
+  }
+
+  const handleIsCheck: ChangeEventHandler<HTMLInputElement> = (event) => {
+    setIsCheck(event.target.checked)
+  }
+
+  return (
+    <>
+      <h1>Todo App (API)</h1>
+
+      <TodoForm addTodo={addTodo} />
+
+      <TodoList todos={todos} />
+
+      {isCheck && <div>Checked</div>}
+
+      <input type="checkbox" onChange={handleIsCheck} />
+    </>
+  )
+}
+
+export default IndexPage
