@@ -49,6 +49,7 @@ const TodoList = ({ todos }: TodosProps) => {
     </ul>
   )
 }
+
 interface DataItem {
   id: number
 }
@@ -67,6 +68,7 @@ const useFetch = <T extends DataItem>(url: string) => {
 
   return data
 }
+
 interface ApiTodo {
   id: number
   title: string
@@ -76,6 +78,7 @@ const useApiTodos = () => {
   const url = "https://jsonplaceholder.typicode.com/todos"
   return useFetch<ApiTodo>(url)
 }
+
 const IndexPage = () => {
   const [isCheck, setIsCheck] = useState(false)
 
@@ -106,13 +109,13 @@ const IndexPage = () => {
     <>
       <h1>Todo App (API)</h1>
 
-      <TodoForm addTodo={addTodo} />
-
-      <TodoList todos={todos} />
-
+    
+      <input type="checkbox" onChange={handleIsCheck} />
       {isCheck && <div>Checked</div>}
 
-      <input type="checkbox" onChange={handleIsCheck} />
+      
+      <TodoForm addTodo={addTodo} />
+      <TodoList todos={todos} />
     </>
   )
 }
